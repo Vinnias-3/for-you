@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHARON.EXE 💻</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Fira+Code:wght@400;700&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1">
+    </script>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --cyan: #00f5ff;
+            --pink: #ff006e;
+            --gold: #ffd700;
+            --green: #00ff41;
+            --purple: #8b5cf6;
+            --white: #ffffff;
+            --card-bg: #12121a;
+            --border: #1e1e2e;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--cyan) var(--bg);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--cyan);
+            border-radius: 3px;
+        }
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            overflow-x: hidden;
+            cursor: none;
+            line-height: 1.6;
+        }
+        #cursor-terminal {
+            position: fixed;
+            width: 12px;
+            height: 22px;
+            background: var(--green);
+            pointer-events: none;
+            z-index: 99999;
+            animation: cursorBlink 0.8s infinite;
+            border-radius: 2px;
+            transform: translate(-2px, -2px);
+        }
+        @keyframes cursorBlink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+        #cursor-trail-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99998;
+        }
+        .cursor-trail-char {
+            position: absolute;
+            font-family: 'Fira Code', monospace;
+            font-size: 10px;
+            color: var(--cyan);
+            opacity: 0.7;
+            animation: trailFade 0.7s forwards;
+            pointer-events: none;
+        }
+        @keyframes trailFade {
+            to {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+        }
+        #progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--cyan), var(--pink));
+            z-index: 10000;
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 10px var(--cyan);
+        }
+        #nav-desktop {
+            position: fixed;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 9000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        @media (max-width: 768px) {
+            #nav-desktop {
+                display: none;
+            }
+        }
+        .nav-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(18, 18, 26, 0.9);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .nav-icon.active {
+            border-color: var(--cyan);
+            box-shadow: 0 0 18px rgba(0, 245, 255, 0.4);
+            background: rgba(0, 245, 255, 0.1);
+        }
+        .nav-icon:hover {
+            border-color: var(--pink);
+            box-shadow: 0 0 15px rgba(255, 0, 110, 0.4);
+        }
+        .nav-tooltip {
+            position: absolute;
+            right: 48px;
+            background: var(--card-bg);
+            color: var(--cyan);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-family: 'Fira Code', monospace;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            border: 1px solid var(--border);
+        }
+        .nav-icon:hover .nav-tooltip {
+            opacity: 1;
+        }
+        #nav-mobile {
+            display: none;
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9000;
+            background: rgba(18, 18, 26, 0.95);
+            border-radius: 30px;
+            padding: 6px 14px;
+            border: 1px solid var(--border);
+            gap: 6px;
+        }
+        @media (max-width: 768px) {
+            #nav-mobile {
+                display: flex;
+            }
+        }
+        #nav-mobile .nav-icon {
+            width: 30px;
+            height: 30px;
+            font-size: 13px;
+        }
+        #nav-mobile .nav-tooltip {
+            display: none;
+        }
+        section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 2.4rem;
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--cyan), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+        }
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 1.6rem;
+            }
+        }
+        #particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.5;
+        }
+        .floating-emoji {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: floatUpGlobal 10s linear infinite;
+            opacity: 0;
+        }
+        @keyframes floatUpGlobal {
+            0% {
+                transform: translateY(105vh) scale(0);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-5vh) scale(1);
+                opacity: 0;
+            }
+        }
+        #boot-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fira Code', monospace;
+        }
+        #boot-terminal {
+            width: 90%;
+            max-width: 600px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--green);
+            border-radius: 8px;
+            padding: 25px;
+            color: var(--green);
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+        #boot-bar-container {
+            width: 90%;
+            max-width: 600px;
+            margin-top: 15px;
+        }
+        #boot-bar {
+            height: 4px;
+            background: var(--green);
+            border-radius: 2px;
+            width: 0%;
+            transition: width 0.3s;
+            box-shadow: 0 0 10px var(--green);
+        }
+        #boot-launch {
+            margin-top: 20px;
+            font-family: 'Fira Code', monospace;
+            color: var(--cyan);
+            font-size: 1.2rem;
+            opacity: 0;
+            animation: blinkText 1s infinite;
+            cursor: pointer;
+            background: none;
+            border: 2px solid var(--cyan);
+            padding: 12px 30px;
+            border-radius: 8px;
+            color: var(--cyan);
+            letter-spacing: 2px;
+        }
+        @keyframes blinkText {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+        #matrix-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 99998;
+            pointer-events: none;
+            opacity: 0;
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            background: #000;
+            color: #666;
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        footer span {
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-terminal"></div>
+    <div id="cursor-trail-container"></div>
+    <div id="progress-bar"></div>
+    <canvas id="particle-bg"></canvas>
+    <canvas id="matrix-transition"></canvas>
+
+    <div id="boot-overlay">
+        <div id="boot-terminal"></div>
+        <div id="boot-bar-container"><div id="boot-bar"></div></div>
+        <button id="boot-launch" style="display:none;">[ PRESS ENTER TO LAUNCH ]</button>
+    </div>
+
+    <nav id="nav-desktop">
+        <div class="nav-icon active" data-s="0"><span class="nav-tooltip">Hero</span>💻</div>
+        <div class="nav-icon" data-s="1"><span class="nav-tooltip">Coding Room</span>🎬</div>
+        <div class="nav-icon" data-s="2"><span class="nav-tooltip">Timeline</span>📜</div>
+        <div class="nav-icon" data-s="3"><span class="nav-tooltip">Terminal</span>>_</div>
+        <div class="nav-icon" data-s="4"><span class="nav-tooltip">Games</span>🎮</div>
+        <div class="nav-icon" data-s="5"><span class="nav-tooltip">Reasons</span>🏅</div>
+        <div class="nav-icon" data-s="6"><span class="nav-tooltip">Walk</span>🚶</div>
+        <div class="nav-icon" data-s="7"><span class="nav-tooltip">Email</span>📧</div>
+        <div class="nav-icon" data-s="8"><span class="nav-tooltip">Editor</span>🖥️</div>
+        <div class="nav-icon" data-s="9"><span class="nav-tooltip">Final</span>🚀</div>
+    </nav>
+    <nav id="nav-mobile">
+        <div class="nav-icon active" data-s="0">💻</div>
+        <div class="nav-icon" data-s="1">🎬</div>
+        <div class="nav-icon" data-s="2">📜</div>
+        <div class="nav-icon" data-s="3">></div>
+        <div class="nav-icon" data-s="4">🎮</div>
+        <div class="nav-icon" data-s="5">🏅</div>
+        <div class="nav-icon" data-s="6">🚶</div>
+        <div class="nav-icon" data-s="7">📧</div>
+        <div class="nav-icon" data-s="8">🖥️</div>
+        <div class="nav-icon" data-s="9">🚀</div>
+    </nav>
+
+    <section id="sec-hero"><div id="hero-canvas-wrap" style="width:100%;max-width:800px;height:300px;"><canvas id="hero-canvas" style="width:100%;height:100%;"></canvas></div><div id="hero-typing" style="font-family:'Fira Code',monospace;color:var(--cyan);font-size:1rem;text-align:center;margin-top:15px;min-height:80px;"></div><button id="hero-enter" style="display:none;margin-top:15px;padding:14px 35px;background:transparent;border:2px solid var(--cyan);color:var(--cyan);border-radius:30px;cursor:pointer;font-family:'Fira Code',monospace;font-size:0.9rem;letter-spacing:2px;">[ ENTER THE EXPERIENCE ]</button></section>
+    <section id="sec-codingroom"><h2 class="section-title">The Coding Room</h2><canvas id="codingroom-canvas" style="width:100%;max-width:1000px;height:500px;border-radius:16px;box-shadow:0 0 60px rgba(0,0,0,0.5);"></canvas><p id="codingroom-caption" style="font-family:'Dancing Script',cursive;color:var(--gold);font-size:1.3rem;text-align:center;margin-top:10px;"></p></section>
+    <section id="sec-timeline"><h2 class="section-title">8-Month Git Log</h2><div id="timeline-container" style="width:90%;max-width:900px;overflow-x:auto;padding:20px 0;"></div></section>
+    <section id="sec-terminal"><h2 class="section-title">Interactive Terminal</h2><div id="real-terminal" style="width:90%;max-width:700px;background:#000;border:1px solid var(--green);border-radius:10px;padding:20px;font-family:'Fira Code',monospace;color:var(--green);min-height:400px;max-height:500px;overflow-y:auto;font-size:0.8rem;line-height:1.8;"></div><div style="width:90%;max-width:700px;display:flex;margin-top:8px;"><span style="color:var(--green);font-family:'Fira Code',monospace;margin-right:8px;">vinnius@techglobal:~$ sharon --</span><input id="terminal-input" style="flex:1;background:transparent;border:none;color:var(--white);font-family:'Fira Code',monospace;font-size:0.8rem;outline:none;" placeholder="type a command..."></div></section>
+    <section id="sec-games"><h2 class="section-title">Tech Games Zone</h2><div id="games-container" style="width:90%;max-width:700px;"></div></section>
+    <section id="sec-reasons"><h2 class="section-title">40 Reasons You're Exceptional</h2><div id="reasons-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;width:90%;max-width:1200px;"></div></section>
+    <section id="sec-walk"><h2 class="section-title">The Walking Conversation</h2><canvas id="walk-canvas" style="width:100%;max-width:1000px;height:400px;border-radius:16px;box-shadow:0 0 60px rgba(0,0,0,0.5);"></canvas><p style="font-family:'Dancing Script',cursive;color:var(--gold);font-size:1.2rem;text-align:center;margin-top:10px;">The best walks are the ones where you forget where you're going because the conversation is too good.</p></section>
+    <section id="sec-email"><h2 class="section-title">Gratitude Terminal</h2><div style="width:90%;max-width:600px;background:var(--card-bg);border-radius:16px;padding:25px;border:1px solid var(--border);"><div style="font-family:'Fira Code',monospace;color:var(--cyan);font-size:0.75rem;">TO: sharon@bestfriend.dev</div><div style="font-family:'Fira Code',monospace;color:var(--cyan);font-size:0.75rem;">FROM: vinnius@techglobal.ke</div><div style="font-family:'Fira Code',monospace;color:var(--cyan);font-size:0.75rem;margin-bottom:15px;">SUBJECT: Re: 8 months of realness</div><textarea id="email-body" style="width:100%;min-height:150px;background:#000;border:1px solid var(--border);border-radius:8px;color:var(--white);font-family:'Fira Code',monospace;padding:15px;font-size:0.8rem;resize:vertical;outline:none;" placeholder="Type your reply here..."></textarea><button onclick="sendEmail()" style="margin-top:12px;padding:12px 28px;background:var(--pink);color:#fff;border:none;border-radius:25px;cursor:pointer;font-weight:700;font-family:'Space Grotesk',sans-serif;">SEND TO HIS HEART 💙</button><div id="email-sent-display" style="margin-top:15px;"></div></div></section>
+    <section id="sec-editor"><h2 class="section-title">sharon.js</h2><div id="vscode-mock" style="width:90%;max-width:800px;background:#1e1e2e;border-radius:12px;overflow:hidden;border:1px solid #333;"></div></section>
+    <section id="sec-final"><canvas id="final-rain" style="position:absolute;top:0;left:0;width:100%;height:100%;opacity:0.2;z-index:0;"></canvas><div id="final-text" style="position:relative;z-index:2;font-family:'Fira Code',monospace;color:var(--green);font-size:0.85rem;max-width:650px;text-align:center;line-height:2;padding:20px;"></div><div id="final-heart-container" style="position:relative;z-index:2;margin-top:20px;"></div></section>
+    <footer><p>Built with <span>💙</span>, code, caffeine, and genuine gratitude by Vinnius Mbuthia — Murang'a, Kenya 🇰🇪</p><p style="color:var(--cyan);font-family:'Fira Code',monospace;margin-top:4px;">SHARON.EXE will run forever. No memory leaks. No crashes. No expiry date.</p><p id="days-counter" style="color:var(--gold);margin-top:4px;"></p></footer>
+
+    <script>
+        // ═══════════ GLOBAL PARTICLES ═══════════
+        const particleCanvas = document.getElementById('particle-bg');
+        const pctx = particleCanvas.getContext('2d');
+        particleCanvas.width = window.innerWidth;
+        particleCanvas.height = window.innerHeight;
+        const particles = [];
+        const codeChars = ['{', '}', '(', ')', '[', ']', ';', '#', '@', '*', '0', '1', '<', '>', '/', '=', '&',
+            '|', '!', '?', ':', '.', ',', '+', '-'
+        ];
+        for (let i = 0; i < 60; i++) {
+            particles.push({
+                x: Math.random() * particleCanvas.width,
+                y: Math.random() * particleCanvas.height,
+                char: codeChars[Math.floor(Math.random() * codeChars.length)],
+                size: 8 + Math.random() * 10,
+                speedX: (Math.random() - 0.5) * 0.5,
+                speedY: (Math.random() - 0.5) * 0.5,
+                opacity: 0.2 + Math.random() * 0.4,
+                color: Math.random() < 0.5 ? '#00f5ff' : '#00ff41',
+                pulse: Math.random() * Math.PI * 2
+            });
+        }
+
+        function drawParticles() {
+            pctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+            particles.forEach(p => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                if (p.x < 0) p.x = particleCanvas.width;
+                if (p.x > particleCanvas.width) p.x = 0;
+                if (p.y < 0) p.y = particleCanvas.height;
+                if (p.y > particleCanvas.height) p.y = 0;
+                const alpha = p.opacity + Math.sin(Date.now() / 2000 + p.pulse) * 0.2;
+                pctx.fillStyle = p.color.replace(')', `,${Math.max(0.1,alpha)})`).replace('ff',
+                    `ff,${Math.max(0.1,alpha)}`);
+                if (p.color === '#00f5ff') pctx.fillStyle = `rgba(0,245,255,${Math.max(0.1,alpha)})`;
+                else pctx.fillStyle = `rgba(0,255,65,${Math.max(0.1,alpha)})`;
+                pctx.font = `${p.size}px "Fira Code", monospace`;
+                pctx.fillText(p.char, p.x, p.y);
+            });
+            requestAnimationFrame(drawParticles);
+        }
+        drawParticles();
+        document.addEventListener('mousemove', e => {
+            const mx = e.clientX / particleCanvas.width;
+            const my = e.clientY / particleCanvas.height;
+            particles.forEach(p => {
+                p.speedX += (mx - 0.5) * 0.002;
+                p.speedY += (my - 0.5) * 0.002;
+                p.speedX *= 0.99;
+                p.speedY *= 0.99;
+            });
+        });
+
+        // ═══════════ FLOATING EMOJIS ═══════════
+        setInterval(() => {
+            const emoji = document.createElement('div');
+            emoji.className = 'floating-emoji';
+            emoji.textContent = ['💙', '💻', '{;}', '✨', '🫶', '</>'][Math.floor(Math.random() * 6)];
+            emoji.style.left = Math.random() * 100 + '%';
+            emoji.style.fontSize = (14 + Math.random() * 22) + 'px';
+            emoji.style.animationDuration = (8 + Math.random() * 12) + 's';
+            document.body.appendChild(emoji);
+            setTimeout(() => emoji.remove(), 12000);
+        }, 800);
+
+        // ═══════════ CURSOR ═══════════
+        const cursorTerm = document.getElementById('cursor-terminal');
+        const trailContainer = document.getElementById('cursor-trail-container');
+        document.addEventListener('mousemove', e => {
+            cursorTerm.style.left = e.clientX + 'px';
+            cursorTerm.style.top = e.clientY + 'px';
+            if (Math.random() < 0.25) {
+                const trail = document.createElement('div');
+                trail.className = 'cursor-trail-char';
+                trail.textContent = codeChars[Math.floor(Math.random() * codeChars.length)];
+                trail.style.left = e.clientX + 'px';
+                trail.style.top = e.clientY + 'px';
+                trailContainer.appendChild(trail);
+                setTimeout(() => trail.remove(), 700);
+            }
+        });
+
+        // ═══════════ PROGRESS BAR ═══════════
+        window.addEventListener('scroll', () => {
+            const pct = Math.min(100, (window.scrollY / (document.documentElement.scrollHeight - window
+                .innerHeight)) * 100);
+            document.getElementById('progress-bar').style.width = pct + '%';
+        });
+
+        // ═══════════ NAVIGATION ═══════════
+        const allSections = document.querySelectorAll('section');
+        const allNavIcons = document.querySelectorAll('.nav-icon');
+        allNavIcons.forEach(icon => {
+            icon.addEventListener('click', () => {
+                const idx = parseInt(icon.dataset.s);
+                if (allSections[idx]) allSections[idx].scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+        window.addEventListener('scroll', () => {
+            let cur = 0;
+            allSections.forEach((s, i) => { if (s.getBoundingClientRect().top < window.innerHeight / 2) cur =
+                    i; });
+            allNavIcons.forEach(ic => ic.classList.toggle('active', parseInt(ic.dataset.s) === cur));
+        });
+
+        // ═══════════ BOOT SEQUENCE ═══════════
+        const bootLines = [
+            '> Initializing SHARON.EXE...',
+            '> Loading friendship_module.js... [OK]',
+            '> Loading 8_months_of_memories.json... [OK]',
+            '> Loading inside_jokes.db... [OK]',
+            '> Loading mutual_curiosity_engine.py... [OK]',
+            '> Loading tech_talks.log... [OK]',
+            '> Compiling gratitude.cpp... [OK]',
+            '> All systems ready. Launching...',
+        ];
+        const bootTerm = document.getElementById('boot-terminal');
+        const bootBar = document.getElementById('boot-bar');
+        const bootLaunch = document.getElementById('boot-launch');
+        let bootLineIdx = 0;
+        const bootInterval = setInterval(() => {
+            if (bootLineIdx < bootLines.length) {
+                bootTerm.innerHTML += bootLines[bootLineIdx] + '<br>';
+                bootTerm.scrollTop = bootTerm.scrollHeight;
+                bootLineIdx++;
+                bootBar.style.width = ((bootLineIdx / bootLines.length) * 100) + '%';
+            } else {
+                clearInterval(bootInterval);
+                bootTerm.innerHTML +=
+                    '<br><span style="color:#ffd700;font-size:1.1rem;">"SHARON.EXE — Built by Vinnius, for the girl who makes coding feel less lonely."</span><br>';
+                bootLaunch.style.display = 'inline-block';
+                bootBar.style.width = '100%';
+            }
+        }, 500);
+        bootLaunch.addEventListener('click', () => {
+            const matrixCanvas = document.getElementById('matrix-transition');
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+            matrixCanvas.style.opacity = '1';
+            const mctx = matrixCanvas.getContext('2d');
+            const mChars = '01';
+            const mDrops = Array(Math.floor(matrixCanvas.width / 18)).fill(1);
+            let mFrames = 0;
+            const mInterval = setInterval(() => {
+                mctx.fillStyle = 'rgba(0,0,0,0.1)';
+                mctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+                mctx.fillStyle = '#00ff41';
+                mctx.font = '16px "Fira Code", monospace';
+                for (let i = 0; i < mDrops.length; i++) {
+                    mctx.fillText(mChars[Math.floor(Math.random() * 2)], i * 18, mDrops[i] * 14);
+                    if (mDrops[i] * 14 > matrixCanvas.height && Math.random() > 0.975) mDrops[i] = 0;
+                    mDrops[i]++;
+                }
+                mFrames++;
+                if (mFrames > 90) {
+                    clearInterval(mInterval);
+                    document.getElementById('boot-overlay').style.display = 'none';
+                    matrixCanvas.style.opacity = '0';
+                    allSections[0].scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 16);
+        });
+
+        // ═══════════ HERO CANVAS ═══════════
+        const heroCanvas = document.getElementById('hero-canvas');
+        const hctx = heroCanvas.getContext('2d');
+
+        function resizeHero() {
+            const wrap = document.getElementById('hero-canvas-wrap');
+            heroCanvas.width = wrap.clientWidth;
+            heroCanvas.height = wrap.clientHeight;
+        }
+        resizeHero();
+        window.addEventListener('resize', resizeHero);
+
+        function drawHeroASCII() {
+            hctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+            const t = Date.now() / 1000;
+            const cx = heroCanvas.width / 2;
+            const cy = heroCanvas.height / 2;
+            const letters = ['S', 'H', 'A', 'R', 'O', 'N'];
+            const totalWidth = letters.length * 55;
+            const startX = cx - totalWidth / 2;
+            letters.forEach((letter, i) => {
+                const x = startX + i * 55;
+                const glow = Math.sin(t * 2 + i) * 0.4 + 0.6;
+                hctx.save();
+                hctx.shadowColor = i % 2 === 0 ? '#00f5ff' : '#ff006e';
+                hctx.shadowBlur = 20 * glow;
+                hctx.fillStyle = i % 2 === 0 ? `rgba(0,245,255,${glow})` : `rgba(255,0,110,${glow})`;
+                hctx.font = 'bold 60px "Fira Code", monospace';
+                hctx.textAlign = 'center';
+                hctx.fillText(letter, x, cy + Math.sin(t * 3 + i) * 5);
+                hctx.restore();
+                for (let j = 0; j < 12; j++) {
+                    const sx = x - 22 + Math.random() * 44;
+                    const sy = cy - 30 + Math.random() * 60;
+                    const ch = codeChars[Math.floor(Math.random() * codeChars.length)];
+                    hctx.fillStyle = `rgba(0,245,255,${0.15+Math.random()*0.3})`;
+                    hctx.font = '8px "Fira Code", monospace';
+                    hctx.fillText(ch, sx, sy);
+                }
+            });
+            requestAnimationFrame(drawHeroASCII);
+        }
+        drawHeroASCII();
+
+        // Hero typing
+        const heroTyping = document.getElementById('hero-typing');
+        const heroLines = [
+            'The girl who turns every boring conversation into a masterclass in curiosity.',
+            'You\'ve been there for 8 months.',
+            'Through the late nights. The debugging sessions. The random 2AM tech discoveries.',
+            'This website is me saying: I see you. And I\'m grateful you\'re in my world.',
+        ];
+        let heroLineIdx = 0;
+        let heroCharIdx = 0;
+        let heroCurrentLine = '';
+
+        function typeHeroLine() {
+            if (heroLineIdx < heroLines.length) {
+                if (heroCharIdx < heroLines[heroLineIdx].length) {
+                    heroCurrentLine += heroLines[heroLineIdx][heroCharIdx];
+                    heroTyping.innerHTML = heroCurrentLine + '<span class="cursor-blink">▌</span>';
+                    heroCharIdx++;
+                    setTimeout(typeHeroLine, 35);
+                } else {
+                    heroTyping.innerHTML = heroCurrentLine + '<br>';
+                    heroLineIdx++;
+                    heroCharIdx = 0;
+                    heroCurrentLine = '';
+                    setTimeout(typeHeroLine, 600);
+                }
+            } else {
+                document.getElementById('hero-enter').style.display = 'inline-block';
+            }
+        }
+        setTimeout(typeHeroLine, 2000);
+
+        document.getElementById('hero-enter').addEventListener('click', () => {
+            confetti({ particleCount: 200, spread: 100, colors: ['#00f5ff', '#ff006e', '#ffd700'] });
+            document.getElementById('sec-codingroom').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // ═══════════ CODING ROOM CANVAS ═══════════
+        const crCanvas = document.getElementById('codingroom-canvas');
+        const crctx = crCanvas.getContext('2d');
+        let crW, crH;
+
+        function resizeCR() {
+            crW = crCanvas.parentElement.clientWidth;
+            crH = 500;
+            if (window.innerWidth < 768) crH = 350;
+            crCanvas.width = crW;
+            crCanvas.height = crH;
+        }
+        resizeCR();
+        window.addEventListener('resize', resizeCR);
+        let crTime = 0;
+        const crSpeechBubbles = [
+            { v: 'Wait... I think I fixed it!', s: 'Show me the error first 🙄' },
+            { v: 'This API is broken', s: 'Did you read the docs?' },
+            { v: 'I\'m a genius', s: 'You googled it 😂' },
+            { v: 'Want to see my new project?', s: 'Obviously yes!!!' },
+            { v: 'Thanks for always being here', s: 'Always. Now focus 💙' },
+        ];
+        let crBubbleIdx = 0;
+        let crBubbleTimer = 0;
+
+        function drawCodingRoom() {
+            crctx.clearRect(0, 0, crW, crH);
+            // Dark room
+            const roomGrad = crctx.createRadialGradient(crW * 0.5, crH * 0.4, crW * 0.05, crW * 0.5, crH * 0.5, crW *
+                0.7);
+            roomGrad.addColorStop(0, '#1a1a2e');
+            roomGrad.addColorStop(1, '#050510');
+            crctx.fillStyle = roomGrad;
+            crctx.fillRect(0, 0, crW, crH);
+            // Window
+            crctx.fillStyle = '#0a0a1e';
+            crctx.fillRect(crW * 0.65, crH * 0.05, crW * 0.2, crH * 0.35);
+            crctx.strokeStyle = '#333';
+            crctx.lineWidth = 2;
+            crctx.strokeRect(crW * 0.65, crH * 0.05, crW * 0.2, crH * 0.35);
+            crctx.beginPath();
+            crctx.moveTo(crW * 0.75, crH * 0.05);
+            crctx.lineTo(crW * 0.75, crH * 0.4);
+            crctx.stroke();
+            crctx.beginPath();
+            crctx.moveTo(crW * 0.65, crH * 0.22);
+            crctx.lineTo(crW * 0.85, crH * 0.22);
+            crctx.stroke();
+            // Stars in window
+            for (let i = 0; i < 15; i++) {
+                const sx = crW * 0.66 + Math.random() * crW * 0.18;
+                const sy = crH * 0.06 + Math.random() * crH * 0.15;
+                const twinkle = Math.sin(crTime * 0.05 + i) * 0.5 + 0.5;
+                crctx.fillStyle = `rgba(255,255,255,${0.3+twinkle*0.7})`;
+                crctx.beginPath();
+                crctx.arc(sx, sy, 1.5, 0, Math.PI * 2);
+                crctx.fill();
+            }
+            // Desk
+            crctx.fillStyle = '#3d2b1f';
+            crctx.fillRect(crW * 0.05, crH * 0.55, crW * 0.9, crH * 0.08);
+            crctx.fillStyle = '#5c3a2e';
+            crctx.fillRect(crW * 0.05, crH * 0.53, crW * 0.9, crH * 0.025);
+            // Monitor 1 (Vinnius)
+            crctx.fillStyle = '#222';
+            crctx.fillRect(crW * 0.1, crH * 0.2, crW * 0.25, crH * 0.32);
+            crctx.fillStyle = '#000';
+            crctx.fillRect(crW * 0.11, crH * 0.21, crW * 0.23, crH * 0.28);
+            crctx.fillStyle = '#0a0a0a';
+            crctx.fillRect(crW * 0.115, crH * 0.215, crW * 0.22, crH * 0.27);
+            // Monitor screen content (terminal)
+            for (let j = 0; j < 8; j++) {
+                crctx.fillStyle = `rgba(0,255,65,${0.4+Math.random()*0.6})`;
+                crctx.font = `${crW*0.012}px "Fira Code", monospace`;
+                crctx.fillText('> ' + (j < 4 ? 'compiling...' : 'running tests...'), crW * 0.125, crH * 0.24 + j *
+                    crH * 0.03);
+            }
+            // Monitor 2 (Sharon)
+            crctx.fillStyle = '#222';
+            crctx.fillRect(crW * 0.45, crH * 0.2, crW * 0.25, crH * 0.32);
+            crctx.fillStyle = '#000';
+            crctx.fillRect(crW * 0.46, crH * 0.21, crW * 0.23, crH * 0.28);
+            crctx.fillStyle = '#0a0a0a';
+            crctx.fillRect(crW * 0.465, crH * 0.215, crW * 0.22, crH * 0.27);
+            // IDE colors
+            const colors = ['#ff79c6', '#50fa7b', '#8be9fd', '#ffb86c', '#bd93f9'];
+            for (let j = 0; j < 6; j++) {
+                crctx.fillStyle = colors[Math.floor((crTime * 0.02 + j) % colors.length)];
+                crctx.fillRect(crW * 0.475, crH * 0.24 + j * crH * 0.035, crW * (0.08 + Math.random() * 0.12), crH *
+                    0.02);
+            }
+            // Character 1: Vinnius
+            const vx = crW * 0.22,
+                vy = crH * 0.4;
+            crctx.fillStyle = '#5c2e1a';
+            crctx.beginPath();
+            crctx.arc(vx, vy, crW * 0.025, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.fillStyle = '#4a2a1a';
+            crctx.fillRect(vx - crW * 0.02, vy + crW * 0.02, crW * 0.04, crH * 0.12);
+            crctx.fillStyle = '#1a1a1a';
+            crctx.beginPath();
+            crctx.arc(vx, vy - crW * 0.01, crW * 0.027, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.fillStyle = '#fff';
+            crctx.beginPath();
+            crctx.arc(vx - crW * 0.007, vy, crW * 0.003, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.beginPath();
+            crctx.arc(vx + crW * 0.007, vy, crW * 0.003, 0, Math.PI * 2);
+            crctx.fill();
+            // Hoodie text
+            crctx.fillStyle = '#fff';
+            crctx.font = `${crW*0.01}px "Space Grotesk", sans-serif`;
+            crctx.fillText('TechGlobal', vx - crW * 0.025, vy + crW * 0.05);
+            // Typing hands
+            const vHandY = vy + crH * 0.06 + Math.sin(crTime * 0.2) * 4;
+            crctx.strokeStyle = '#4a2a1a';
+            crctx.lineWidth = 3;
+            crctx.beginPath();
+            crctx.moveTo(vx - crW * 0.01, vy + crH * 0.04);
+            crctx.lineTo(vx - crW * 0.01, vHandY);
+            crctx.stroke();
+            crctx.beginPath();
+            crctx.moveTo(vx + crW * 0.01, vy + crH * 0.04);
+            crctx.lineTo(vx + crW * 0.01, vHandY + 2);
+            crctx.stroke();
+            // Character 2: Sharon
+            const sx = crW * 0.57,
+                sy = crH * 0.4;
+            crctx.fillStyle = '#d4956b';
+            crctx.beginPath();
+            crctx.arc(sx, sy, crW * 0.025, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.fillStyle = '#c47a5a';
+            crctx.fillRect(sx - crW * 0.018, sy + crW * 0.02, crW * 0.036, crH * 0.12);
+            crctx.fillStyle = '#2a1a0a';
+            crctx.beginPath();
+            crctx.arc(sx, sy - crW * 0.015, crW * 0.03, Math.PI, 0);
+            crctx.fill();
+            crctx.beginPath();
+            crctx.arc(sx - crW * 0.01, sy - crW * 0.005, crW * 0.016, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.beginPath();
+            crctx.arc(sx + crW * 0.01, sy - crW * 0.005, crW * 0.016, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.fillStyle = '#fff';
+            crctx.beginPath();
+            crctx.arc(sx - crW * 0.006, sy, crW * 0.0035, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.beginPath();
+            crctx.arc(sx + crW * 0.006, sy, crW * 0.0035, 0, Math.PI * 2);
+            crctx.fill();
+            const sHandY = sy + crH * 0.06 + Math.sin(crTime * 0.2 + 1) * 3;
+            crctx.strokeStyle = '#c47a5a';
+            crctx.lineWidth = 3;
+            crctx.beginPath();
+            crctx.moveTo(sx - crW * 0.01, sy + crH * 0.04);
+            crctx.lineTo(sx - crW * 0.01, sHandY);
+            crctx.stroke();
+            // Mugs with steam
+            crctx.fillStyle = '#8B4513';
+            crctx.fillRect(crW * 0.32, crH * 0.5, crW * 0.025, crH * 0.04);
+            crctx.fillRect(crW * 0.62, crH * 0.5, crW * 0.025, crH * 0.04);
+            for (let s = 0; s < 3; s++) {
+                const steamY = crH * 0.48 - s * crH * 0.02 + Math.sin(crTime * 0.1 + s) * 5;
+                crctx.fillStyle = 'rgba(255,255,255,0.15)';
+                crctx.beginPath();
+                crctx.arc(crW * 0.332, steamY, crW * 0.005, 0, Math.PI * 2);
+                crctx.fill();
+                crctx.beginPath();
+                crctx.arc(crW * 0.632, steamY - 3, crW * 0.005, 0, Math.PI * 2);
+                crctx.fill();
+            }
+            // Cat
+            const catX = crW * 0.38 + Math.sin(crTime * 0.03) * crW * 0.05;
+            const catY = crH * 0.5;
+            crctx.fillStyle = '#555';
+            crctx.beginPath();
+            crctx.arc(catX, catY, crW * 0.015, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.beginPath();
+            crctx.arc(catX - crW * 0.01, catY - crW * 0.018, crW * 0.008, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.beginPath();
+            crctx.arc(catX + crW * 0.01, catY - crW * 0.018, crW * 0.008, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.fillStyle = '#0ff';
+            crctx.beginPath();
+            crctx.arc(catX - crW * 0.004, catY - crW * 0.003, crW * 0.003, 0, Math.PI * 2);
+            crctx.fill();
+            crctx.beginPath();
+            crctx.arc(catX + crW * 0.004, catY - crW * 0.003, crW * 0.003, 0, Math.PI * 2);
+            crctx.fill();
+            // Fairy lights
+            for (let fl = 0; fl < 10; fl++) {
+                const flx = crW * 0.1 + fl * crW * 0.08;
+                const fly = crH * 0.08 + Math.sin(crTime * 0.08 + fl) * 4;
+                crctx.fillStyle = `rgba(255,215,0,${0.4+Math.sin(crTime*0.1+fl)*0.4})`;
+                crctx.beginPath();
+                crctx.arc(flx, fly, crW * 0.004, 0, Math.PI * 2);
+                crctx.fill();
+            }
+            // Speech bubble
+            crBubbleTimer++;
+            if (crBubbleTimer > 240) {
+                crBubbleTimer = 0;
+                crBubbleIdx = (crBubbleIdx + 1) % crSpeechBubbles.length;
+            }
+            const bubble = crSpeechBubbles[crBubbleIdx];
+            const bubbleX = crW * 0.5;
+            const bubbleY = crH * 0.12;
+            crctx.fillStyle = 'rgba(0,0,0,0.85)';
+            crctx.strokeStyle = '#ffd700';
+            crctx.lineWidth = 1;
+            crctx.beginPath();
+            crctx.roundRect(bubbleX - crW * 0.15, bubbleY - crH * 0.04, crW * 0.3, crH * 0.08, 10);
+            crctx.fill();
+            crctx.stroke();
+            crctx.fillStyle = '#ffd700';
+            crctx.font = `${crW*0.014}px "Space Grotesk", sans-serif`;
+            crctx.textAlign = 'center';
+            crctx.fillText(`Vinnius: "${bubble.v}"`, bubbleX, bubbleY - crH * 0.01);
+            crctx.fillText(`Sharon: "${bubble.s}"`, bubbleX, bubbleY + crH * 0.025);
+            crctx.textAlign = 'start';
+            // Caption
+            document.getElementById('codingroom-caption').textContent =
+                'Two developers. One mission. Zero sleep. Infinite curiosity.';
+            crTime++;
+            requestAnimationFrame(drawCodingRoom);
+        }
+        drawCodingRoom();
+
+        // ═══════════ TIMELINE ═══════════
+        const commits = [
+            { hash: 'a3f92b1', month: 'Month 1', date: 'The beginning',
+                msg: 'feat: add Sharon to life — first conversation, immediately felt like we\'d been friends forever',
+                extra: 'I knew within the first conversation that this friendship was going to be different. You listened differently.' },
+            { hash: 'b7c4e22', month: 'Month 2',
+                msg: 'fix: loneliness bug — Sharon appeared and suddenly coding alone felt optional',
+                extra: 'Having someone who actually wanted to hear about my projects changed everything.' },
+            { hash: 'c9d1f33', month: 'Month 3',
+                msg: 'feat: add tech-talk sessions — she asked questions that made me think harder',
+                extra: 'Your questions weren\'t small talk. They were real. They made me better at explaining.' },
+            { hash: 'd4a8b44', month: 'Month 4',
+                msg: 'refactor: perspective updated — her curiosity about new tech rewired how I explain things',
+                extra: 'You made me realize that good explanations matter. That someone out there actually wants to understand.' },
+            { hash: 'e2f3c55', month: 'Month 5',
+                msg: 'feat: add reliability module — she showed up consistently, no conditions, no drama',
+                extra: 'Consistency is the rarest form of kindness. You proved that month after month.' },
+            { hash: 'f8b2a66', month: 'Month 6',
+                msg: 'perf: emotional performance improved — having Sharon around makes everything lighter',
+                extra: 'Even the hard days felt manageable because I knew I had someone real in my corner.' },
+            { hash: 'g1c9d77', month: 'Month 7',
+                msg: 'feat: add \'someone who gets it\' — rare to find someone who understands both the code and the person writing it',
+                extra: 'You get the tech AND the human behind it. That combination is almost impossible to find.' },
+            { hash: 'h5e7f88', month: 'Month 8',
+                msg: 'tag: v8.0.0-stable — 8 months. Still the same Sharon. Dependable. Curious. Real.',
+                extra: 'Eight months later and you\'re still here. Still asking questions. Still being you. That\'s everything.' },
+        ];
+        const timelineContainer = document.getElementById('timeline-container');
+        commits.forEach((c, i) => {
+            const card = document.createElement('div');
+            card.style.cssText = `
+            background: #0d0d1a; border: 1px solid #1e1e2e; border-radius: 12px; padding: 18px; 
+            margin: 12px 0; cursor: pointer; transition: all 0.3s; position: relative;
+            border-left: 3px solid ${i%2===0?'#00f5ff':'#ff006e'};
+          `;
+            card.innerHTML = `
+            <span style="font-family:'Fira Code',monospace;color:#00ff41;font-size:0.7rem;">commit ${c.hash}</span>
+            <span style="font-family:'Fira Code',monospace;color:#888;font-size:0.65rem;margin-left:10px;">${c.month}</span>
+            <span style="font-family:'Fira Code',monospace;color:#00f5ff;font-size:0.65rem;margin-left:10px;">${c.date}</span>
+            <div style="color:#ddd;margin-top:6px;font-size:0.85rem;">${c.msg}</div>
+            <div class="commit-extra" style="color:#aaa;font-size:0.75rem;margin-top:8px;display:none;line-height:1.5;">${c.extra}</div>
+          `;
+            card.addEventListener('mouseenter', () => { card.querySelector('.commit-extra').style.display =
+                    'block';
+                card.style.boxShadow = '0 0 20px rgba(0,245,255,0.2)'; });
+            card.addEventListener('mouseleave', () => { card.querySelector('.commit-extra').style.display =
+                    'none';
+                card.style.boxShadow = 'none'; });
+            timelineContainer.appendChild(card);
+        });
+
+        // ═══════════ INTERACTIVE TERMINAL ═══════════
+        const realTerm = document.getElementById('real-terminal');
+        const termInput = document.getElementById('terminal-input');
+        realTerm.innerHTML =
+            '<span style="color:#00ff41;">vinnius@techglobal:~$ sharon --</span><br><span style="color:#888;">Type \'help\' for available commands</span><br><br>';
+        const cmdResponses = {
+            'whoami': '> Loading Sharon\'s profile...\n> Name: Sharon\n> Role: Best Friend | Curious Developer | Chief Question Asker\n> Status: Irreplaceable\n> Uptime: 8 months, zero downtime\n> Trust level: ROOT ACCESS',
+            'about sharon': '> Processing...\n> Sharon is one of those rare people who makes you want to explain things properly.\n> When you share something new with her, she doesn\'t just nod — she digs in.\n> She asks the follow-up questions. The real ones.\n> That makes her the best kind of person to share ideas with.',
+            'skills --list': '> Scanning Sharon\'s skillset...\n> [████████] Curiosity.............. EXCEPTIONAL\n> [███████░] Technical appetite...... HIGH\n> [████████] Loyalty................ MAX LEVEL\n> [███████░] Asking good questions... ADVANCED\n> [████████] Being there............ ALWAYS\n> [██████░░] Patience (with me)..... IMPRESSIVE',
+            'memories --top5': '> Retrieving best memories...\n> [1] The time she asked about something I built and genuinely wanted to understand it\n> [2] When she kept up with a technical explanation without flinching\n> [3] Every time I said "let me show you something" and she said "yes, show me"\n> [4] The random check-ins that cost nothing but mean everything\n> [5] The fact that 8 months later, she\'s still here',
+            'gratitude --send': '> Composing message...\n> To: Sharon\n> From: Vinnius\n> Subject: Thank you\n> Body: You make this whole journey feel shared. That\'s rare. That matters.\n> Status: DELIVERED TO HER HEART ✓',
+            'help': '> Available commands: whoami | about sharon | skills --list | memories --top5 | gratitude --send\n> Easter egg: try typing \'sudo make friend\' 😄',
+            'sudo make friend': '> [sudo] password for vinnius: ••••••••\n> Building friendship... done.\n> Warning: This friendship is already compiled and running.\n> Sharon.exe has been in memory for 8 months.\n> No reinstallation needed. ✓',
+        };
+        termInput.addEventListener('keypress', e => {
+            if (e.key === 'Enter') {
+                const cmd = termInput.value.trim().toLowerCase();
+                realTerm.innerHTML +=
+                    `<span style="color:#00f5ff;">vinnius@techglobal:~$ sharon --</span> <span style="color:#fff;">${termInput.value}</span><br>`;
+                let response = `> bash: '${cmd}': command not found\n> But Sharon would probably Google it and figure it out. That's her thing.`;
+                for (const [k, v] of Object.entries(cmdResponses)) {
+                    if (cmd === k.toLowerCase()) { response = v; break; }
+                }
+                typeResponse(response, realTerm);
+                termInput.value = '';
+                realTerm.scrollTop = realTerm.scrollHeight;
+            }
+        });
+
+        function typeResponse(text, container) {
+            let i = 0;
+            const span = document.createElement('span');
+            span.style.color = '#ddd';
+            container.appendChild(span);
+            const iv = setInterval(() => {
+                span.textContent += text[i];
+                i++;
+                container.scrollTop = container.scrollHeight;
+                if (i >= text.length) { clearInterval(iv);
+                    container.innerHTML += '<br><br>'; }
+            }, 15);
+        }
+
+        // ═══════════ GAMES (simplified but functional) ═══════════
+        const gamesContainer = document.getElementById('games-container');
+        gamesContainer.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;">
+            <div onclick="startDebugGame()" style="background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;"><div style="font-size:3rem;">🐛</div><div style="font-weight:700;margin:8px 0;">Debug the Code</div><div style="font-size:0.75rem;color:#888;">Find the bugs!</div></div>
+            <div onclick="startTechGame()" style="background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;"><div style="font-size:3rem;">🤔</div><div style="font-weight:700;margin:8px 0;">Tech or Not Tech?</div><div style="font-size:0.75rem;color:#888;">Test your knowledge</div></div>
+            <div onclick="startTypingGame()" style="background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;"><div style="font-size:3rem;">💙</div><div style="font-weight:700;margin:8px 0;">Friendship Compiler</div><div style="font-size:0.75rem;color:#888;">Type with heart</div></div>
+            <div onclick="startStackGame()" style="background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;"><div style="font-size:3rem;">🏗️</div><div style="font-weight:700;margin:8px 0;">Stack the Skills</div><div style="font-size:0.75rem;color:#888;">Build your stack</div></div>
+          </div>
+          <div id="game-area" style="margin-top:20px;"></div>
+        `;
+
+        function startDebugGame() {
+            const area = document.getElementById('game-area');
+            const bugs = [
+                { code: 'function greet(name) {\n  console.log("Hello " + name)\n  return "Done"\n}',
+                    bugLine: 1, hint: 'Missing semicolon!' },
+                { code: 'const arr = [1, 2, 3;\nconsole.log(arr);', bugLine: 0, hint: 'Wrong bracket!' },
+            ];
+            const bug = bugs[Math.floor(Math.random() * bugs.length)];
+            area.innerHTML = `
+            <div style="background:#000;padding:20px;border-radius:10px;font-family:'Fira Code',monospace;color:#00ff41;">
+              <div style="color:#ff006e;margin-bottom:10px;">🐛 ${bug.hint} Click the buggy line!</div>
+              ${bug.code.split('\n').map((l,i)=>`<div onclick="this.style.background='rgba(0,255,65,0.3)';this.textContent='✅ FIXED: '+this.textContent;confetti({particleCount:20,spread:30,colors:['#00f5ff','#ff006e']});" style="cursor:pointer;padding:4px 8px;border-radius:4px;${i===bug.bugLine?'border-left:3px solid #ff006e;':''}">${l}</div>`).join('')}
+            </div>
+            <p style="text-align:center;margin-top:10px;color:var(--gold);">Sharon found the bug! 🎉</p>
+          `;
+        }
+
+        function startTechGame() {
+            const area = document.getElementById('game-area');
+            const words = [{ w: 'API', real: true }, { w: 'cloudware', real: false }, { w: 'regex', real: true },
+                { w: 'loopberry', real: false }, { w: 'Docker', real: true }
+            ];
+            const word = words[Math.floor(Math.random() * words.length)];
+            area.innerHTML = `
+            <div style="text-align:center;font-size:2rem;font-weight:700;color:var(--cyan);margin:20px 0;">${word.w}</div>
+            <div style="display:flex;gap:10px;justify-content:center;">
+              <button onclick="this.style.background='${word.real?'rgba(0,255,65,0.4)':'rgba(255,0,110,0.4)'}';this.textContent='${word.real?'✅ CORRECT!':'❌ WRONG!'}" style="padding:12px 25px;border-radius:20px;border:2px solid var(--cyan);background:transparent;color:#fff;cursor:pointer;font-weight:700;">TECH TERM</button>
+              <button onclick="this.style.background='${!word.real?'rgba(0,255,65,0.4)':'rgba(255,0,110,0.4)'}';this.textContent='${!word.real?'✅ CORRECT!':'❌ WRONG!'}" style="padding:12px 25px;border-radius:20px;border:2px solid var(--pink);background:transparent;color:#fff;cursor:pointer;font-weight:700;">NOT TECH</button>
+            </div>
+          `;
+        }
+
+        function startTypingGame() {
+            const area = document.getElementById('game-area');
+            const snippets = [
+                'const sharon = new BestFriend({ curious: true, loyal: true, realOne: true });',
+                'function gratitude() { return "Thanks for 8 months of real friendship"; }',
+                'if (sharon.isHere) { vinnius.feelsLess.alone = true; }',
+            ];
+            const snip = snippets[Math.floor(Math.random() * snippets.length)];
+            area.innerHTML = `
+            <div style="background:#000;padding:20px;border-radius:10px;font-family:'Fira Code',monospace;color:#888;margin-bottom:10px;">${snip}</div>
+            <textarea id="typing-input" style="width:100%;background:#000;border:1px solid var(--cyan);border-radius:8px;color:#fff;font-family:'Fira Code',monospace;padding:15px;font-size:0.8rem;min-height:60px;" placeholder="Type the code above..."></textarea>
+            <button onclick="checkTyping()" style="margin-top:10px;padding:10px 25px;background:var(--pink);color:#fff;border:none;border-radius:20px;cursor:pointer;">Submit</button>
+            <div id="typing-result"></div>
+          `;
+            window._typingSnippet = snip;
+        }
+
+        function checkTyping() {
+            const input = document.getElementById('typing-input');
+            const result = document.getElementById('typing-result');
+            if (input.value.trim() === window._typingSnippet.trim()) {
+                result.innerHTML = '<span style="color:#00ff41;">✅ PERFECT! 💙</span>';
+                confetti({ particleCount: 60, spread: 60, colors: ['#ff006e', '#ffd700'] });
+            } else {
+                result.innerHTML = '<span style="color:#ff006e;">Almost! Check your typing.</span>';
+            }
+        }
+
+        function startStackGame() {
+            const area = document.getElementById('game-area');
+            area.innerHTML = `
+            <div style="text-align:center;padding:30px;">
+              <div style="font-size:4rem;">🏗️</div>
+              <p style="color:var(--gold);margin:15px 0;">Stack the skills! Click to build your developer stack.</p>
+              <div id="stack-display" style="display:flex;flex-direction:column-reverse;align-items:center;gap:4px;min-height:200px;"></div>
+              <button onclick="addToStack()" style="padding:12px 25px;background:var(--cyan);color:#000;border:none;border-radius:20px;cursor:pointer;font-weight:700;margin-top:10px;">Add Skill Block</button>
+              <p id="stack-score" style="color:var(--pink);margin-top:10px;">Score: 0</p>
+            </div>
+          `;
+            window._stackScore = 0;
+        }
+
+        function addToStack() {
+            const display = document.getElementById('stack-display');
+            const skills = ['HTML', 'CSS', 'JS', 'Python', 'React', 'Git', 'Node', 'SQL'];
+            const skill = skills[Math.floor(Math.random() * skills.length)];
+            const block = document.createElement('div');
+            block.style.cssText =
+                `padding:8px 20px;background:rgba(0,245,255,0.2);border:1px solid var(--cyan);border-radius:6px;font-weight:700;font-size:0.8rem;animation:popIn 0.3s ease;`;
+            block.textContent = skill;
+            display.appendChild(block);
+            window._stackScore += 10;
+            document.getElementById('stack-score').textContent = 'Score: ' + window._stackScore;
+            if (window._stackScore >= 50) {
+                document.getElementById('stack-score').textContent =
+                    `You built a ${window._stackScore}-point stack! Sharon's building her own stack too — watch this space. 🚀`;
+                confetti({ particleCount: 80, spread: 70, colors: ['#00f5ff', '#ffd700'] });
+            }
+        }
+
+        // ═══════════ 40 REASONS ═══════════
+        const reasons = [
+            'You ask real questions — not to fill silence, but because you genuinely want the answer.',
+            'Every time I show you something new, you lean in instead of glazing over.',
+            'You remember things I told you weeks ago. That\'s the rarest kind of listening.',
+            'You make curiosity feel cool again — and I needed to be reminded of that.',
+            '8 months and you\'ve never made me feel like I\'m too much. That\'s a gift.',
+            'Like a good API, you\'re reliable — I know what I\'ll get when I call on you.',
+            'You don\'t pretend to understand — you ask until you actually do. That\'s intelligence.',
+            'When I say "let me show you my project", you don\'t roll your eyes. You pull up a chair.',
+            'You have a talent for making hard things feel approachable just by being enthusiastic.',
+            'Your honesty is like good error messages — direct, useful, never cruel.',
+            'You match my energy for the things I care about. That means more than you know.',
+            'You\'re the kind of person who improves every room — and every conversation.',
+            'Like version control, you\'ve helped me track who I\'m becoming and not lose the good parts.',
+            'You ask "how does that work?" — and then actually listen to the explanation.',
+            'You never made my interests feel niche or weird. You just got curious alongside me.',
+            'You\'re like good documentation — you make everything clearer.',
+            'The way you handle new information is inspiring. You don\'t reject it, you examine it.',
+            'You\'ve never competed with me — only encouraged me. That\'s a rare friendship feature.',
+            'Like dark mode, you\'re easy on the eyes and easy on the soul.',
+            'You show up. Consistently. That\'s the whole thing — that\'s everything.',
+            'You laugh at the right moments and go quiet at the right ones too.',
+            'You make me explain things better because I want you to actually understand.',
+            'You\'re proof that genuine curiosity is one of the most attractive qualities a person can have.',
+            'Like a clean codebase, your character is easy to navigate — no hidden bugs.',
+            'You said "teach me" and meant it. That kind of openness is rare and beautiful.',
+            'You don\'t need to know everything to appreciate everything — that\'s wisdom.',
+            'You\'re the human equivalent of Stack Overflow — somehow always helpful.',
+            'You\'ve made the journey feel less lonely in the most specific, daily way.',
+            'Like a good IDE, you catch things I miss and make me better at what I do.',
+            'You\'re genuinely happy when I succeed. Not performatively — actually happy.',
+            'You ask follow-up questions. The good ones. The ones that show you were listening.',
+            'Every time you engage with something I share, it makes me want to keep creating.',
+            'You\'ve never made curiosity feel like a burden — you\'ve made it feel like a superpower.',
+            'You\'re the kind of person future-me will point to and say "she was there from the beginning."',
+            'Like a trusted library, I can depend on you without checking the documentation every time.',
+            'You\'re genuinely interested in growth — yours and the people around you. That radiates.',
+            'You never made my big dreams feel like delusion. You made them feel like direction.',
+            'Like a well-commented function — everything about you is clear and intentional.',
+            '8 months of you showing me that being curious and being kind is the best combination.',
+            'You are, in the most sincere and slightly nerdy way possible, one of the best bugs I never fixed — I just decided to keep you.',
+        ];
+        const rGrid = document.getElementById('reasons-grid');
+        reasons.forEach((r, i) => {
+            const card = document.createElement('div');
+            card.style.cssText = `
+            background:var(--card-bg);border:1px solid ${['#00f5ff','#ff006e','#8b5cf6'][i%3]};border-radius:14px;
+            padding:18px;transition:all 0.4s;cursor:default;opacity:0;transform:translateY(30px);
+          `;
+            card.innerHTML =
+                `<div style="font-family:'Fira Code',monospace;font-size:0.65rem;color:var(--cyan);">#${i+1}</div><div style="font-size:0.8rem;color:#ddd;margin-top:6px;line-height:1.5;">${r}</div>`;
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-6px)';
+                card.style.boxShadow = '0 15px 35px rgba(0,245,255,0.2)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+                card.style.boxShadow = 'none';
+            });
+            rGrid.appendChild(card);
+        });
+        const reasonObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.style.opacity = '1';
+                    e.target.style.transform = 'translateY(0)';
+                    e.target.style.transition = 'all 0.5s ease';
+                }
+            });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('#reasons-grid > div').forEach(c => reasonObs.observe(c));
+
+        // ═══════════ WALKING CANVAS ═══════════
+        const walkCanvas = document.getElementById('walk-canvas');
+        const wctx = walkCanvas.getContext('2d');
+        let wW, wH;
+        let walkTime = 0;
+        let bgScroll = 0;
+        const walkConvo = [
+            { v: 'So I built this AI that detects...', s: 'Wait — how does it handle edge cases?' },
+            { v: 'The MediaPipe coordinates are...', s: 'So it\'s like skeletal tracking?' },
+            { v: 'Exactly! You\'re getting it fast.', s: 'Because you explain it well.' },
+            { v: 'I want to build 30 more projects.', s: 'Then let\'s start the next one.' },
+            { v: 'You ever get tired of my ideas?', s: 'Never. Keep them coming.' },
+        ];
+        let walkBubbleIdx = 0;
+        let walkBubbleTimer = 0;
+
+        function resizeWalk() {
+            wW = walkCanvas.parentElement.clientWidth;
+            wH = 400;
+            if (window.innerWidth < 768) wH = 300;
+            walkCanvas.width = wW;
+            walkCanvas.height = wH;
+        }
+        resizeWalk();
+        window.addEventListener('resize', resizeWalk);
+
+        function drawWalkScene() {
+            wctx.clearRect(0, 0, wW, wH);
+            // Sky
+            const skyGrad = wctx.createLinearGradient(0, 0, 0, wH * 0.7);
+            skyGrad.addColorStop(0, '#87CEEB');
+            skyGrad.addColorStop(1, '#E0F0FF');
+            wctx.fillStyle = skyGrad;
+            wctx.fillRect(0, 0, wW, wH);
+            // Ground
+            wctx.fillStyle = '#8BC34A';
+            wctx.fillRect(0, wH * 0.7, wW, wH * 0.3);
+            wctx.fillStyle = '#7CB342';
+            wctx.fillRect(0, wH * 0.7, wW, wH * 0.05);
+            // Scrolling background elements
+            bgScroll = (bgScroll + 0.8) % (wW * 3);
+            const elements = [
+                { type: 'tree', x: -bgScroll + wW * 0.1, y: wH * 0.55, h: wH * 0.2 },
+                { type: 'tree', x: -bgScroll + wW * 0.4, y: wH * 0.5, h: wH * 0.25 },
+                { type: 'building', x: -bgScroll + wW * 0.7, y: wH * 0.45, h: wH * 0.3 },
+                { type: 'tree', x: -bgScroll + wW * 1.1, y: wH * 0.55, h: wH * 0.2 },
+                { type: 'building', x: -bgScroll + wW * 1.5, y: wH * 0.4, h: wH * 0.35 },
+                { type: 'tree', x: -bgScroll + wW * 1.8, y: wH * 0.5, h: wH * 0.25 },
+                { type: 'tree', x: -bgScroll + wW * 2.2, y: wH * 0.55, h: wH * 0.2 },
+                { type: 'building', x: -bgScroll + wW * 2.6, y: wH * 0.45, h: wH * 0.3 },
+            ];
+            elements.forEach(el => {
+                const ex = ((el.x % (wW * 3)) + wW * 3) % (wW * 3);
+                if (ex < -100 || ex > wW + 100) return;
+                if (el.type === 'tree') {
+                    wctx.fillStyle = '#5D4037';
+                    wctx.fillRect(ex - wW * 0.008, el.y, wW * 0.016, el.h);
+                    wctx.fillStyle = '#388E3C';
+                    wctx.beginPath();
+                    wctx.arc(ex, el.y - wH * 0.03, wW * 0.04, 0, Math.PI * 2);
+                    wctx.fill();
+                } else {
+                    wctx.fillStyle = '#BDBDBD';
+                    wctx.fillRect(ex - wW * 0.03, el.y, wW * 0.06, el.h);
+                    wctx.fillStyle = '#9E9E9E';
+                    for (let wi = 0; wi < 3; wi++) {
+                        wctx.fillRect(ex - wW * 0.02 + wi * wW * 0.018, el.y + wH * 0.04, wW * 0.012, wW * 0.015);
+                    }
+                }
+            });
+            // Sidewalk
+            wctx.fillStyle = '#BDBDBD';
+            wctx.fillRect(0, wH * 0.68, wW, wH * 0.04);
+            // Characters walking (center)
+            const vx = wW * 0.38,
+                vy = wH * 0.6;
+            const sx = wW * 0.52,
+                sy = wH * 0.6;
+            const bounce = Math.sin(walkTime * 0.15) * 3;
+            // Vinnius walking
+            wctx.fillStyle = '#5c2e1a';
+            wctx.beginPath();
+            wctx.arc(vx, vy + bounce, wW * 0.02, 0, Math.PI * 2);
+            wctx.fill();
+            wctx.fillStyle = '#4a2a1a';
+            wctx.fillRect(vx - wW * 0.015, vy + wW * 0.018 + bounce, wW * 0.03, wH * 0.08);
+            wctx.strokeStyle = '#4a2a1a';
+            wctx.lineWidth = 2;
+            wctx.beginPath();
+            wctx.moveTo(vx - wW * 0.01, vy + wH * 0.06 + bounce);
+            wctx.lineTo(vx - wW * 0.01 + Math.sin(walkTime * 0.3) * 5, vy + wH * 0.1 + bounce);
+            wctx.stroke();
+            wctx.beginPath();
+            wctx.moveTo(vx + wW * 0.01, vy + wH * 0.06 + bounce);
+            wctx.lineTo(vx + wW * 0.01 - Math.sin(walkTime * 0.3) * 5, vy + wH * 0.1 + bounce);
+            wctx.stroke();
+            // Sharon walking
+            wctx.fillStyle = '#d4956b';
+            wctx.beginPath();
+            wctx.arc(sx, sy + bounce, wW * 0.02, 0, Math.PI * 2);
+            wctx.fill();
+            wctx.fillStyle = '#c47a5a';
+            wctx.fillRect(sx - wW * 0.014, sy + wW * 0.018 + bounce, wW * 0.028, wH * 0.08);
+            wctx.fillStyle = '#2a1a0a';
+            wctx.beginPath();
+            wctx.arc(sx, sy - wW * 0.01 + bounce, wW * 0.025, Math.PI, 0);
+            wctx.fill();
+            wctx.strokeStyle = '#c47a5a';
+            wctx.lineWidth = 2;
+            wctx.beginPath();
+            wctx.moveTo(sx - wW * 0.008, sy + wH * 0.06 + bounce);
+            wctx.lineTo(sx - wW * 0.008 - Math.sin(walkTime * 0.3) * 5, sy + wH * 0.1 + bounce);
+            wctx.stroke();
+            wctx.beginPath();
+            wctx.moveTo(sx + wW * 0.008, sy + wH * 0.06 + bounce);
+            wctx.lineTo(sx + wW * 0.008 + Math.sin(walkTime * 0.3) * 5, sy + wH * 0.1 + bounce);
+            wctx.stroke();
+            // Speech bubble
+            walkBubbleTimer++;
+            if (walkBubbleTimer > 180) { walkBubbleTimer = 0;
+                walkBubbleIdx = (walkBubbleIdx + 1) % walkConvo.length; }
+            const wb = walkConvo[walkBubbleIdx];
+            wctx.fillStyle = 'rgba(255,255,255,0.9)';
+            wctx.strokeStyle = '#ffd700';
+            wctx.lineWidth = 1;
+            wctx.beginPath();
+            wctx.roundRect(wW * 0.25, wH * 0.05, wW * 0.5, wH * 0.08, 8);
+            wctx.fill();
+            wctx.stroke();
+            wctx.fillStyle = '#1a0033';
+            wctx.font = `${wW*0.013}px "Space Grotesk", sans-serif`;
+            wctx.textAlign = 'center';
+            wctx.fillText(`Vinnius: "${wb.v}"  |  Sharon: "${wb.s}"`, wW * 0.5, wH * 0.1);
+            wctx.textAlign = 'start';
+            // Birds
+            wctx.strokeStyle = '#555';
+            wctx.lineWidth = 1;
+            wctx.beginPath();
+            wctx.arc(wW * 0.3 + Math.sin(walkTime * 0.02) * 50, wH * 0.2, 6, Math.PI, 0);
+            wctx.stroke();
+            wctx.beginPath();
+            wctx.arc(wW * 0.6 + Math.cos(walkTime * 0.02) * 50, wH * 0.15, 5, Math.PI, 0);
+            wctx.stroke();
+            walkTime++;
+            requestAnimationFrame(drawWalkScene);
+        }
+        drawWalkScene();
+
+        // ═══════════ EMAIL ═══════════
+        function sendEmail() {
+            const body = document.getElementById('email-body').value;
+            if (!body.trim()) return;
+            const display = document.getElementById('email-sent-display');
+            display.innerHTML = `
+            <div style="background:#000;border:1px solid var(--cyan);border-radius:10px;padding:20px;margin-top:10px;">
+              <div style="font-family:'Fira Code',monospace;color:var(--green);font-size:0.7rem;">TO: vinnius@techglobal.ke</div>
+              <div style="font-family:'Fira Code',monospace;color:var(--green);font-size:0.7rem;">FROM: sharon@bestfriend.dev</div>
+              <div style="color:#fff;margin-top:12px;line-height:1.6;">${body.replace(/\n/g,'<br>')}</div>
+              <div style="color:var(--gold);margin-top:10px;font-family:'Dancing Script',cursive;">— Sharon 💙</div>
+            </div>
+            <p style="color:var(--cyan);margin-top:8px;text-align:center;">Message received. Vinnius is smiling somewhere in Murang'a right now.</p>
+          `;
+            confetti({ particleCount: 100, spread: 70, colors: ['#00f5ff', '#ff006e', '#ffd700'] });
+        }
+
+        // ═══════════ VS CODE MOCK ═══════════
+        const vscodeMock = document.getElementById('vscode-mock');
+        const fileContents = {
+            'sharon.js': `// sharon.js\n// Author: Vinnius Mbuthia\n// Created: 8 months ago\n// Last modified: Today\n// Status: Still compiling gratitude...\n\nconst sharon = {\n  name: "Sharon",\n  role: "Best Friend | Curious Developer",\n  uptime: "8 months, no crashes",\n  trustLevel: "ROOT",\n  specialAbility: "Making you want to explain things properly",\n  \n  isPresent: () => true,  // always returns true\n  \n  receiveNewIdea: (idea) => {\n    return sharon.getExcited(idea)\n           .then(askQuestions)\n           .then(actuallyUnderstand);\n  },\n  \n  beThereForVinnius: () => {\n    const situations = ["good days", "debugging days", "all days"];\n    return situations.every(s => sharon.shows_up_for(s));\n  }\n};\n\n// What 8 months looks like in code:\nfor (let month = 1; month <= 8; month++) {\n  gratitude.push(sharon.bePresent(month));\n}\n\n// Thank you, Sharon.\nexport default sharon;`,
+            'memories.json': '{\n  "friendship_start": "8 months ago",\n  "highlights": [\n    "First real conversation",\n    "Every tech talk session",\n    "The random check-ins",\n    "All the curiosity shared",\n    "Still going strong"\n  ],\n  "status": "ongoing",\n  "gratitude_level": "infinite"\n}',
+            'gratitude.txt': 'Sharon,\n\nThank you for being the kind of person who makes sharing ideas feel worthwhile.\nYou listen. You ask. You care.\nThat combination is rarer than clean code on the first try.\n\n— Vinnius',
+            'future_plans.md': '# Future Plans\n\n- Build more projects together\n- Keep the curiosity alive\n- More late-night tech talks\n- Celebrate every win\n- Be friends for way longer than 8 months\n\n*Last updated: Today*',
+        };
+        let currentFile = 'sharon.js';
+        vscodeMock.innerHTML = `
+          <div style="display:flex;height:400px;">
+            <div style="width:150px;background:#252535;padding:15px;border-right:1px solid #333;font-family:'Fira Code',monospace;font-size:0.7rem;color:#ccc;">
+              <div style="color:#888;margin-bottom:10px;">EXPLORER</div>
+              ${Object.keys(fileContents).map(f=>`<div onclick="openFile('${f}')" style="cursor:pointer;padding:4px 6px;border-radius:4px;${f===currentFile?'background:rgba(0,245,255,0.15);color:#fff;':''}">📄 ${f}</div>`).join('')}
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;">
+              <div style="background:#1e1e2e;padding:8px 15px;font-family:'Fira Code',monospace;font-size:0.7rem;color:#888;border-bottom:1px solid #333;">📄 ${currentFile}</div>
+              <div id="editor-content" style="flex:1;overflow-y:auto;padding:15px;font-family:'Fira Code',monospace;font-size:0.7rem;line-height:1.6;color:#d4d4d4;background:#1e1e2e;"></div>
+            </div>
+            <div style="width:40px;background:#1e1e2e;border-left:1px solid #333;overflow:hidden;opacity:0.5;">
+              <div style="font-size:0.4rem;color:#888;padding:2px;">${Array(80).fill('//').join('\n')}</div>
+            </div>
+          </div>
+          <div style="background:#007acc;padding:3px 10px;font-family:'Fira Code',monospace;font-size:0.6rem;color:#fff;display:flex;justify-content:space-between;">
+            <span>🟢 main 📄 ${currentFile}</span><span>Ln 1, Col 1</span>
+          </div>
+        `;
+        updateEditorContent();
+
+        function openFile(filename) {
+            currentFile = filename;
+            updateEditorContent();
+            vscodeMock.querySelector('.nav-icon') && vscodeMock.querySelectorAll('[onclick]').forEach(el => {
+                el.style.background = el.textContent.includes(filename) ? 'rgba(0,245,255,0.15)' :
+                    'transparent';
+            });
+        }
+
+        function updateEditorContent() {
+            const content = fileContents[currentFile];
+            const editorDiv = document.getElementById('editor-content');
+            if (!editorDiv) return;
+            const lines = content.split('\n');
+            editorDiv.innerHTML = lines.map((l, i) => {
+                let colored = l;
+                if (l.trim().startsWith('//') || l.trim().startsWith('#')) colored =
+                    `<span style="color:#6a9955;">${l}</span>`;
+                else if (l.includes('const ') || l.includes('let ') || l.includes('function ')) colored = l
+                    .replace(/(const|let|function|return|export|default|for|if)/g,
+                        '<span style="color:#569cd6;">$1</span>').replace(/(".*?")/g,
+                        '<span style="color:#ce9178;">$1</span>');
+                else if (l.includes('{') || l.includes('}')) colored = l.replace(
+                    /(\{|\}|\(|\)|\[|\])/g, '<span style="color:#ffd700;">$1</span>');
+                return `<span style="color:#555;margin-right:12px;">${i+1}</span>${colored}`;
+            }).join('<br>');
+        }
+        window.openFile = openFile;
+
+        // ═══════════ FINAL SECTION ═══════════
+        const finalCanvas = document.getElementById('final-rain');
+        const fctx = finalCanvas.getContext('2d');
+        finalCanvas.width = window.innerWidth;
+        finalCanvas.height = window.innerHeight;
+        const fDrops = Array(Math.floor(finalCanvas.width / 14)).fill(1);
+        const fSymbols = ['0', '1', '{', '}', '<', '>', ';', '#', '@', '*'];
+        setInterval(() => {
+            fctx.fillStyle = 'rgba(0,0,0,0.06)';
+            fctx.fillRect(0, 0, finalCanvas.width, finalCanvas.height);
+            fctx.fillStyle = '#ffd700';
+            fctx.font = '12px "Fira Code", monospace';
+            for (let i = 0; i < fDrops.length; i++) {
+                const ch = fSymbols[Math.floor(Math.random() * fSymbols.length)];
+                fctx.fillText(ch, i * 14, fDrops[i] * 12);
+                if (fDrops[i] * 12 > finalCanvas.height && Math.random() > 0.975) fDrops[i] = 0;
+                fDrops[i]++;
+            }
+        }, 30);
+
+        const finalText = document.getElementById('final-text');
+        const finalMessage = `> sharon@bestfriend:~$ vinnius --say-thanks\n\nProcessing...\n\n"Sharon.\n\nI don't always say this out loud, so I'm saying it in the only language I'm truly fluent in — code and late nights.\n\nYou have been one of the most consistently real people in my orbit this past 8 months.\n\nYou ask real questions.\nYou show up with real interest.\nYou make the journey feel shared.\n\nThat's not small.\nThat's everything.\n\nSo this is me — Vinnius, TechGlobal, Murang'a — saying:\n\nThank you for being curious.\nThank you for being present.\nThank you for being you.\n\nThe next 8 months are going to be even better.\nLet's build something great.\n\n— Vinnius 💙"\n\n[Process completed successfully]\n[Exit code: 0]`;
+        let finalCharIdx = 0;
+        const finalObs = new IntersectionObserver((e) => {
+            if (e[0].isIntersecting && finalCharIdx === 0) {
+                const iv = setInterval(() => {
+                    if (finalCharIdx < finalMessage.length) {
+                        finalText.innerHTML += finalMessage[finalCharIdx];
+                        finalCharIdx++;
+                    } else {
+                        clearInterval(iv);
+                        const heartCont = document.getElementById('final-heart-container');
+                        heartCont.innerHTML =
+                            '<div style="font-size:6rem;animation:pulse 1.2s infinite;">💙</div>';
+                        confetti({ particleCount: 300, spread: 120, colors: ['#00f5ff', '#ff006e',
+                                '#ffd700'
+                            ] });
+                        setTimeout(() => {
+                            const confettiPixels = document.querySelectorAll('canvas');
+                            heartCont.innerHTML +=
+                                '<p style="color:var(--gold);font-family:\'Dancing Script\',cursive;font-size:1.5rem;margin-top:10px;">SHARON.EXE will run forever. 💙</p>';
+                        }, 2000);
+                    }
+                }, 20);
+            }
+        }, { threshold: 0.4 });
+        finalObs.observe(document.getElementById('sec-final'));
+
+        // ═══════════ DAYS COUNTER ═══════════
+        const startDate = new Date('2024-11-03');
+        setInterval(() => {
+            const days = Math.floor((new Date() - startDate) / (1000 * 60 * 60 * 24));
+            document.getElementById('days-counter').textContent = `Days of this friendship: ${days}`;
+        }, 1000);
+
+        // ═══════════ EASTER EGGS ═══════════
+        let konamiBuffer = [];
+        const konamiCode = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright',
+            'arrowleft', 'arrowright', 'b', 'a'
+        ];
+        document.addEventListener('keydown', e => {
+            konamiBuffer.push(e.key.toLowerCase());
+            if (konamiBuffer.length > 10) konamiBuffer.shift();
+            if (konamiBuffer.join(',') === konamiCode.join(',')) {
+                konamiBuffer = [];
+                document.body.innerHTML +=
+                    '<div style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:6rem;z-index:99999;animation:floatUpGlobal 3s forwards;">🚀 SHARON TO THE MOON 🚀</div>';
+                confetti({ particleCount: 500, spread: 180, colors: ['#ffd700', '#ff006e', '#00f5ff'] });
+                setTimeout(() => document.querySelector('.floatUpGlobal')?.remove(), 3000);
+            }
+        });
+        let globalTypingBuffer = '';
+        document.addEventListener('keypress', e => {
+            globalTypingBuffer += e.key.toLowerCase();
+            if (globalTypingBuffer.length > 40) globalTypingBuffer = globalTypingBuffer.slice(-40);
+            if (globalTypingBuffer.includes('imissvinnius')) {
+                globalTypingBuffer = '';
+                const ov = document.createElement('div');
+                ov.style.cssText =
+                    'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#000;color:#00f5ff;padding:15px 25px;border-radius:10px;z-index:99999;font-family:"Fira Code",monospace;border:1px solid #00f5ff;';
+                ov.textContent = 'He\'s literally two messages away. But this is sweet 😂💙';
+                document.body.appendChild(ov);
+                setTimeout(() => ov.remove(), 3000);
+            }
+        });
+
+        console.log('💻 SHARON.EXE — Booted and running.');
+        console.log('💙 Built with code, caffeine, and genuine gratitude by Vinnius Mbuthia — Murang\'a, Kenya');
+        console.log('🫶 If you\'re reading this console, Sharon — you really ARE the most curious person I know.');
+    </script>
+</body>
+</html>
